@@ -58,3 +58,28 @@ class HistoricoTests(TestCase):
         for trecho in ["123 PV", "15.700 PV", "autor_wiki", "revisora_wiki", "Dado sintético A"]:
             self.assertContains(pagina, trecho)
         self.assertNotContains(pagina, "Dado sintético B")
+
+
+class ComparadorTests(TestCase):
+    def test_valor_vigente_e_unidades(self):
+        from django.contrib.auth.models import User
+        from django.utils import timezone
+        from .models import Correcao
+
+        valor = Valor.objects.get(ficha__slug="quartel")
+        tropa = Ficha.objects.get(slug="infantaria-pesada")
+        autor = User.objects.create_user("autor_teste")
+        Correcao.objects.create(valor=valor, autor=autor, quantidade=0, base=0,
+                                publicada_em=timezone.now(), motivo="Teste", fonte="https://example.org/revisao")
+        Correcao.objects.create(valor=valor, autor=autor, quantidade=99, base=1,
+                                motivo="Pendente", fonte="https://example.org/pendente")
+        Valor.objects.create(ficha=tropa, atributo="Teste", quantidade=1, unidade="s",
+                             fonte="https://example.org/teste", conferencia="https://example.org/b", confianca="Média")
+        resposta = self.client.get("/wiki/comparar/", {"primeira": valor.ficha_id, "segunda": tropa.pk})
+        self.assertContains(resposta, "0 PV")
+        self.assertContains(resposta, "2.780 PV")
+        self.assertContains(resposta, "Sem dado")
+        self.assertContains(resposta, "https://example.org/revisao")
+        self.assertNotContains(resposta, "https://example.org/pendente")
+        self.assertContains(self.client.get("/wiki/comparar/", {"primeira": tropa.pk, "segunda": tropa.pk}),
+                            "Escolha duas fichas diferentes")

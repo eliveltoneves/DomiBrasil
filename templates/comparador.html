@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Comparar fichas · DomiBrasil{% endblock %}
+{% block conteudo %}
+<a href="{% url 'wiki' %}">Wiki</a>
+<h1>Comparar fichas</h1>
+<form method="get">{{ form.as_p }}<button>Comparar</button></form>
+{% if fichas %}
+<table class="comparacao">
+<caption>Valores publicados por atributo e unidade</caption>
+<thead><tr><th scope="col">Atributo</th>{% for f in fichas %}<th scope="col"><a href="{% url 'ficha' f.slug f.patch f.nivel %}">{{ f.nome }}</a><br>{{ f.era }} · Nível {{ f.nivel }} · Patch {{ f.patch }}</th>{% endfor %}</tr></thead>
+<tbody>{% for atributo,unidade,valores in linhas %}
+<tr><th scope="row">{{ atributo }} ({{ unidade }})</th>{% for v in valores %}
+<td>{% if v %}<strong>{{ v.quantidade|floatformat:"-3g" }} {{ unidade }}</strong><br><a href="{{ v.fonte }}">Fonte</a>{% else %}Sem dado{% endif %}</td>{% endfor %}</tr>
+{% empty %}<tr><td colspan="3">Nenhum atributo registrado nestas fichas.</td></tr>{% endfor %}</tbody></table>
+{% endif %}
+{% endblock %}

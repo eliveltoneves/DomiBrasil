@@ -61,3 +61,6 @@ Para subir apenas o banco de desenvolvimento, defina DOMI_DB_PASSWORD no ambient
 Importe este repositório como projeto de homologação Django. A entrada é portal/wsgi.py. Configure DJANGO_SECRET_KEY, PGHOST, PGPORT, PGUSER, PGPASSWORD e PGDATABASE no ambiente de homologação. Use uma conexão PostgreSQL dedicada à homologação, preferencialmente via pooler de sessão do Supabase, com TLS. Restrinja o acesso da Data API às tabelas privadas do Django. Mantenha DOMI_DEV desativado. Para um alias estável, adicione seu hostname exato a DOMI_HOSTS. Configure o SMTP para testar a recuperação de senha.
 
 Aplique as migrações uma vez a partir de uma sessão autorizada apontando para esse banco, antes de liberar o acesso. A rota /saude/ verifica a conexão. Confirme também a carga em /wiki/, o CSS em /static/style.css e uma sessão autenticada via HTTPS. Evite apontar previews de branches para o banco de produção.
+
+## Comparar fichas
+Na wiki, abra “Comparar fichas”, escolha duas entradas e clique em “Comparar”. O endereço do resultado pode ser compartilhado. Cada linha combina atributo e unidade e usa a fonte da última correção publicada ou da carga original. Ausências aparecem como “Sem dado”.
