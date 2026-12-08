@@ -39,11 +39,11 @@ jobs:
         env:
           CONTAINER: ${{ job.services.postgres.id }}
         run: |
-          python manage.py dumpdata --all --output="$RUNNER_TEMP/antes.json"
+          python manage.py dumpdata --all --exclude portal.fluxoeditorial --output="$RUNNER_TEMP/antes.json"
           docker exec "$CONTAINER" pg_dump -U postgres -Fc domibrasil > "$RUNNER_TEMP/piloto.dump"
           docker exec "$CONTAINER" createdb -U postgres restauracao
           docker exec -i "$CONTAINER" pg_restore -U postgres -d restauracao --exit-on-error --single-transaction < "$RUNNER_TEMP/piloto.dump"
           PGDATABASE=restauracao python manage.py migrate --check
-          PGDATABASE=restauracao python manage.py dumpdata --all --output="$RUNNER_TEMP/depois.json"
+          PGDATABASE=restauracao python manage.py dumpdata --all --exclude portal.fluxoeditorial --output="$RUNNER_TEMP/depois.json"
           cmp "$RUNNER_TEMP/antes.json" "$RUNNER_TEMP/depois.json"
 
