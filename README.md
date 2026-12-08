@@ -56,3 +56,8 @@ Execute python manage.py migrate para habilitar o campo opcional de ficha no for
 O workflow .github/workflows/piloto.yml instala o portal, verifica migrações, roda os testes Django contra PostgreSQL 17 e os testes Node, cria um dump e o restaura em outro banco vazio. Compara os dados da aplicação e verifica as migrações do destino. Para ativá-lo, o conteúdo desta pasta deve estar na raiz do repositório GitHub com Actions habilitado.
 
 Para subir apenas o banco de desenvolvimento, defina DOMI_DB_PASSWORD no ambiente e execute docker compose up -d --wait db. Configure o Django com PGHOST=127.0.0.1, PGPORT=5432, PGUSER=domibrasil, PGDATABASE=domibrasil e PGPASSWORD igual à senha do Compose. Use PGSSLMODE=disable somente nessa conexão local. Execute as migrações e inicie o Django como descrito acima. O endpoint /saude/ retorna 200 quando o banco responde ou 503 quando a consulta falha.
+
+## Homologação na Vercel
+Importe este repositório como projeto de homologação Django. A entrada é portal/wsgi.py. Configure DJANGO_SECRET_KEY, PGHOST, PGPORT, PGUSER, PGPASSWORD e PGDATABASE no ambiente de homologação. Use uma conexão PostgreSQL dedicada à homologação, preferencialmente via pooler de sessão do Supabase, com TLS. Restrinja o acesso da Data API às tabelas privadas do Django. Mantenha DOMI_DEV desativado. Para um alias estável, adicione seu hostname exato a DOMI_HOSTS. Configure o SMTP para testar a recuperação de senha.
+
+Aplique as migrações uma vez a partir de uma sessão autorizada apontando para esse banco, antes de liberar o acesso. A rota /saude/ verifica a conexão. Confirme também a carga em /wiki/, o CSS em /static/style.css e uma sessão autenticada via HTTPS. Evite apontar previews de branches para o banco de produção.

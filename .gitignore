@@ -4,3 +4,5 @@ __pycache__/
 .venv/
 static_build/
 
+.vercel/
+.env.*

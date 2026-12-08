@@ -5,6 +5,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = os.getenv("DOMI_DEV") == "1"
 ALLOWED_HOSTS = os.getenv("DOMI_HOSTS", "localhost,127.0.0.1").split(",")
+WSGI_APPLICATION = "portal.wsgi.application"
+if os.getenv("VERCEL") == "1":
+    from django.core.exceptions import ImproperlyConfigured
+
+    if DEBUG or not os.getenv("PGHOST"):
+        raise ImproperlyConfigured("Homologação requer PostgreSQL e DOMI_DEV desativado.")
+    if os.getenv("VERCEL_URL"):
+        ALLOWED_HOSTS.append(os.environ["VERCEL_URL"])
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 ROOT_URLCONF = "portal.urls"
 INSTALLED_APPS = ["django.contrib." + name for name in
                   ("admin", "auth", "contenttypes", "sessions", "messages", "staticfiles")]
