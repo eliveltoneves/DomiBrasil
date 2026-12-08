@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block conteudo %}<h1>Minha conta</h1><p>Usuário conectado: {{ user.username }}</p><form method="post" action="/sair/">{% csrf_token %}<button>Sair</button></form>{% endblock %}

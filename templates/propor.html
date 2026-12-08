@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block conteudo %}<h1>Propor correção</h1><p>{{ valor.ficha.nome }} · Patch {{ valor.ficha.patch }} · Nível {{ valor.ficha.nivel }} · {{ valor.atributo }} ({{ valor.unidade }})</p><form method="post">{% csrf_token %}{{ form.as_p }}<button>Enviar para revisão</button></form>{% endblock %}

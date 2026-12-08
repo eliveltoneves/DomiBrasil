@@ -1,0 +1,5 @@
+﻿{% extends "base.html" %}{% block titulo %}Wiki de DomiNations{% endblock %}{% block conteudo %}
+<h1>Wiki de DomiNations</h1><p>Consulte os atributos registrados para cada versão do jogo.</p>
+{% if perms.portal.revisar_conteudo %}<p><a href="{% url 'fila_wiki' %}">Revisar correções</a></p>{% endif %}<form method="get">{% for campo,titulo,atual,opcoes in filtros %}<label>{{ titulo }} <select name="{{ campo }}"><option value="">Todos</option>{% for valor,rotulo in opcoes %}<option value="{{ valor }}" {% if valor == atual %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></label>{% endfor %}<button>Filtrar fichas</button> <a href="{% url 'wiki' %}">Limpar filtros</a></form>
+{% for f in fichas %}<article><h2><a href="{% url 'ficha' f.slug f.patch f.nivel %}">{{ f.nome }}</a></h2><p>{{ f.get_tipo_display }} · {{ f.era }} · Nível {{ f.nivel }} · Patch {{ f.patch }}</p></article>{% empty %}<p>Nenhuma ficha corresponde aos filtros escolhidos.</p>{% endfor %}{% endblock %}
+

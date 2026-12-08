@@ -1,0 +1,49 @@
+name: Validar piloto
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  portal:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-local
+          POSTGRES_DB: domibrasil
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 15
+    env:
+      DJANGO_SECRET_KEY: somente-para-ci
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: ci-local
+      PGDATABASE: domibrasil
+      PGSSLMODE: disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r requirements.txt
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py migrate --noinput
+      - run: python manage.py test
+      - run: node --test
+      - name: Restaurar cópia em banco vazio
+        env:
+          CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          python manage.py dumpdata --all --output="$RUNNER_TEMP/antes.json"
+          docker exec "$CONTAINER" pg_dump -U postgres -Fc domibrasil > "$RUNNER_TEMP/piloto.dump"
+          docker exec "$CONTAINER" createdb -U postgres restauracao
+          docker exec -i "$CONTAINER" pg_restore -U postgres -d restauracao --exit-on-error --single-transaction < "$RUNNER_TEMP/piloto.dump"
+          PGDATABASE=restauracao python manage.py migrate --check
+          PGDATABASE=restauracao python manage.py dumpdata --all --output="$RUNNER_TEMP/depois.json"
+          cmp "$RUNNER_TEMP/antes.json" "$RUNNER_TEMP/depois.json"
+

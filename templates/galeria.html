@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block titulo %}Layouts de bases{% endblock %}{% block conteudo %}
+<h1>Layouts de bases</h1><nav><a href="{% url 'enviar_layout' %}">Enviar layout</a>{% if perms.portal.moderar_layout %}<a href="{% url 'moderar_layout' %}">Moderar envios</a>{% endif %}</nav>
+<form method="get"><label>Era <select name="era"><option value="">Todas</option>{% for e in eras %}<option {% if e == era %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></label>
+<label>Objetivo <select name="objetivo"><option value="">Todos</option>{% for k,v in objetivos %}<option value="{{ k }}" {% if k == objetivo %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label><button>Filtrar</button> <a href="{% url 'galeria' %}">Limpar</a></form>
+{% for i in itens %}{% include "cartao_layout.html" %}{% empty %}<p>Nenhum layout publicado para esta seleção.</p>{% endfor %}{% endblock %}

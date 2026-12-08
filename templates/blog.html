@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block titulo %}Blog estratégico{% endblock %}{% block conteudo %}
+<h1>Blog estratégico</h1>
+{% if perms.portal.propor_conteudo %}<a href="{% url 'escrever' %}">Meus rascunhos</a>{% endif %}
+{% if perms.portal.revisar_conteudo %}<a href="{% url 'revisar' %}">Revisar guias</a>{% endif %}
+<form method="get"><label>Era <select name="era"><option value="">Todas as eras</option>{% for item in eras %}<option {% if item == era %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label><button>Filtrar</button></form>
+{% for guia in guias %}<article><p>{{ guia.era }} · {{ guia.publicado_em|date:"d/m/Y" }}</p><h2><a href="{% url 'guia' guia.pk %}">{{ guia.titulo }}</a></h2><p>Por {{ guia.autor.username }}</p></article>{% empty %}<p>Nenhum guia publicado para esta seleção.</p>{% endfor %}{% endblock %}

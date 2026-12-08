@@ -1,0 +1,1 @@
+<article><h2>{{ i.titulo }}</h2><p>{{ i.era }} · {{ i.get_objetivo_display }}</p><a href="{% url 'imagem_layout' i.pk %}"><img loading="lazy" style="max-width:100%;height:auto" src="{% url 'imagem_layout' i.pk %}" alt="{{ i.descricao }}"></a></article>
